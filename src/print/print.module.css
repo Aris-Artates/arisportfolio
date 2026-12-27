@@ -31,8 +31,6 @@
 }
 
 /* The bare photo only shows if it can't be printed. */
-@media (scripting: enabled) {
-  .print:not([data-plain]) img {
-    opacity: 0;
-  }
+:global(html[data-motion]) .print:not([data-plain]) img {
+  opacity: 0;
 }

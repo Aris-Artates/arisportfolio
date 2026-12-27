@@ -19,6 +19,8 @@
 
 /* As wide as its longer label, so the links stay put when it changes. */
 .motion {
+  --mark: inherit;
+  --on-mark: inherit;
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -31,10 +33,12 @@
   white-space: nowrap;
 }
 
-.motion:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--ground);
+@media (hover: hover) {
+  .motion:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--ground);
+  }
 }
 
 .links {
@@ -48,6 +52,7 @@
   min-height: 2.75rem;
   white-space: nowrap;
   text-decoration-color: transparent;
+  text-underline-offset: 0.5rem;
 }
 
 .links a:hover {
@@ -61,6 +66,8 @@
 }
 
 .skip {
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
   position: absolute;
   top: 0.5rem;
   left: var(--gutter);

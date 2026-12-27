@@ -1,4 +1,6 @@
 .footer {
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -47,8 +49,10 @@
   font-weight: 500;
 }
 
-.motion:hover {
-  border-color: var(--ground);
-  background: var(--ground);
-  color: var(--ink);
+@media (hover: hover) {
+  .motion:hover {
+    border-color: var(--ground);
+    background: var(--ground);
+    color: var(--ink);
+  }
 }

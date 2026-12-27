@@ -9,24 +9,40 @@ import styles from "./carousel.module.css";
 
 const DRIFT = 0.07;
 const REST = 5000;
+const COUNT = WORK.length * 2;
+
+/**
+ * Where a frame sits on the inside of a cylinder, with frame `at` facing the visitor.
+ * Worked out here because older phone browsers have no mod(), sin() or cos() in CSS.
+ */
+const place = (index: number, at: number) => {
+  const steps = ((((index - at + COUNT / 2) % COUNT) + COUNT) % COUNT) - COUNT / 2;
+  const turn = steps * 0.3;
+  return {
+    "--x": Math.sin(turn).toFixed(4),
+    "--z": (1 - Math.cos(turn)).toFixed(4),
+    "--turn": `${(-turn).toFixed(4)}rad`,
+  };
+};
 
 /** A curved strip of photos that drifts, and can be dragged or stepped through. */
 export function Carousel() {
   const strip = useRef<HTMLUListElement>(null);
-  const place = useRef({ at: 0, goal: null as number | null, restUntil: 0, held: false });
+  const position = useRef({ at: 0, goal: null as number | null, restUntil: 0, held: false });
   const drag = useRef<{ x: number; at: number; step: number; speed: number } | null>(null);
   const motion = useMotion();
 
   useEffect(() => {
     const list = strip.current;
     if (!list) return;
+    const frames = [...list.children] as HTMLElement[];
     let frame = 0;
     let before = 0;
 
     const tick = (now: number) => {
       const seconds = Math.min((now - before) / 1000, 0.05);
       before = now;
-      const spot = place.current;
+      const spot = position.current;
       if (spot.goal !== null) {
         const gap = spot.goal - spot.at;
         spot.at =
@@ -37,7 +53,11 @@ export function Carousel() {
       } else if (motion === "on" && !spot.held && !drag.current && now > spot.restUntil) {
         spot.at += DRIFT * seconds;
       }
-      list.style.setProperty("--at", spot.at.toFixed(4));
+      frames.forEach((each, index) => {
+        for (const [name, value] of Object.entries(place(index, spot.at))) {
+          each.style.setProperty(name, value);
+        }
+      });
       frame = requestAnimationFrame(tick);
     };
 
@@ -55,7 +75,7 @@ export function Carousel() {
   }, [motion]);
 
   const move = (by: number) => {
-    const spot = place.current;
+    const spot = position.current;
     spot.goal = Math.round(spot.goal ?? spot.at) + by;
     spot.restUntil = performance.now() + REST;
   };
@@ -64,10 +84,10 @@ export function Carousel() {
     const [first] = event.currentTarget.children;
     if (event.button !== 0 || !(first instanceof HTMLElement)) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    place.current.goal = null;
+    position.current.goal = null;
     drag.current = {
       x: event.clientX,
-      at: place.current.at,
+      at: position.current.at,
       step: first.offsetWidth * 1.08,
       speed: 0,
     };
@@ -75,14 +95,14 @@ export function Carousel() {
   const onMove = (event: PointerEvent) => {
     if (!drag.current) return;
     drag.current.speed = event.movementX;
-    place.current.at = drag.current.at - (event.clientX - drag.current.x) / drag.current.step;
+    position.current.at = drag.current.at - (event.clientX - drag.current.x) / drag.current.step;
   };
   const onUp = () => {
     if (!drag.current) return;
     const throwBy = Math.max(-1, Math.min(1, -drag.current.speed / 30));
     drag.current = null;
-    place.current.goal = Math.round(place.current.at + throwBy);
-    place.current.restUntil = performance.now() + REST;
+    position.current.goal = Math.round(position.current.at + throwBy);
+    position.current.restUntil = performance.now() + REST;
   };
 
   return (
@@ -90,23 +110,22 @@ export function Carousel() {
       <ul
         ref={strip}
         className={styles.strip}
-        style={{ "--count": WORK.length * 2 } as CSSProperties}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
         onPointerEnter={() => {
-          place.current.held = true;
+          position.current.held = true;
         }}
         onPointerLeave={() => {
-          place.current.held = false;
+          position.current.held = false;
         }}
       >
         {[...WORK, ...WORK].map(({ title, text, photo, paper, plate }, index) => (
           <li
             key={index}
             className={styles.frame}
-            style={{ "--index": index } as CSSProperties}
+            style={place(index, 0) as CSSProperties}
             // The second set only fills the far side of the loop.
             aria-hidden={index >= WORK.length || undefined}
           >

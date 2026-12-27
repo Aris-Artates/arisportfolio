@@ -2,7 +2,15 @@ import "server-only";
 import { asc, desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db/client";
-import { contactLink, milestone, project, routeStatus, type Route } from "@/db/schema";
+import {
+  contactLink,
+  milestone,
+  project,
+  routeStatus,
+  setting,
+  type Route,
+  type Setting,
+} from "@/db/schema";
 
 // Cached until an admin save clears the tag.
 
@@ -45,4 +53,12 @@ export async function getContactLinks() {
   cacheTag("links");
   cacheLife("max");
   return (await getDb()).select().from(contactLink).where(eq(contactLink.isVisible, true));
+}
+
+export async function isSettingOn(name: Setting) {
+  "use cache";
+  cacheTag("settings");
+  cacheLife("max");
+  const [saved] = await (await getDb()).select().from(setting).where(eq(setting.name, name));
+  return saved?.isOn ?? true;
 }

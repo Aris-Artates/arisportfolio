@@ -26,6 +26,8 @@
 
 /* A postcard: message on the left, stamp and sender on the right. */
 .card {
+  --mark: var(--green);
+  --on-mark: var(--ground);
   display: grid;
   gap: 1.5rem;
   padding: 1.25rem;
@@ -250,7 +252,7 @@
     grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
     gap: 3rem;
     align-items: center;
-    min-height: calc(100svh - var(--header));
+    min-height: calc(var(--full) - var(--header));
   }
 
   .intro h1 {

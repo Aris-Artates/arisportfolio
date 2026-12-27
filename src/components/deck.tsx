@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { formatMonth } from "@/content/dates";
 import type { Milestone } from "@/db/schema";
 import { PHOTOS } from "@/images/photos";
+import { readMotion } from "@/print/motion";
 import { Print } from "@/print/print";
 import styles from "./deck.module.css";
 
@@ -17,6 +18,7 @@ const TONES = ["red", "green", "yellow"] as const;
  */
 export function Deck({ entries }: { entries: Entry[] }) {
   const deck = useRef<HTMLDivElement>(null);
+  const dates = useRef<HTMLOListElement>(null);
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
@@ -40,6 +42,17 @@ export function Deck({ entries }: { entries: Entry[] }) {
     };
   }, []);
 
+  // With more dates than fit, the row scrolls sideways and keeps the current one in the middle.
+  useEffect(() => {
+    const row = dates.current;
+    const date = row?.children[current];
+    if (!row || !(date instanceof HTMLElement)) return;
+    row.scrollTo({
+      left: date.offsetLeft - (row.clientWidth - date.offsetWidth) / 2,
+      behavior: readMotion() === "on" ? "smooth" : "auto",
+    });
+  }, [current]);
+
   return (
     <div
       ref={deck}
@@ -48,7 +61,7 @@ export function Deck({ entries }: { entries: Entry[] }) {
       data-deck
     >
       <nav className={styles.dates} aria-label="Dates">
-        <ol>
+        <ol ref={dates}>
           {entries.map((entry, index) => {
             const [month, year] = formatMonth(entry.startedOn).split(" ");
             return (

@@ -6,11 +6,18 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { adminPath } from "@/admin/path";
-import { idInput, linkInput, milestoneInput, projectInput, routeInput } from "@/admin/validation";
+import {
+  idInput,
+  linkInput,
+  milestoneInput,
+  projectInput,
+  routeInput,
+  settingInput,
+} from "@/admin/validation";
 import { requireAdmin } from "@/auth/admin";
 import { getAuth } from "@/auth/auth";
 import { getDb } from "@/db/client";
-import { contactLink, message, milestone, project, routeStatus } from "@/db/schema";
+import { contactLink, message, milestone, project, routeStatus, setting } from "@/db/schema";
 import { env } from "@/env/server";
 
 export type SaveResult = { ok: boolean; message: string } | null;
@@ -121,6 +128,19 @@ export async function saveLink(_: SaveResult, form: FormData) {
         .values(input)
         .onConflictDoUpdate({ target: contactLink.kind, set: input }),
     "links",
+  );
+}
+
+export async function saveSetting(_: SaveResult, form: FormData) {
+  return save(
+    settingInput,
+    form,
+    async (input) =>
+      (await getDb())
+        .insert(setting)
+        .values(input)
+        .onConflictDoUpdate({ target: setting.name, set: input }),
+    "settings",
   );
 }
 

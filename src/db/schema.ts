@@ -9,6 +9,7 @@ const updatedAt = () =>
 
 export const ROUTES = ["/", "/timeline", "/projects", "/contact"] as const;
 export const LINK_KINDS = ["email", "github", "linkedin", "facebook"] as const;
+export const SETTINGS = ["matched-highlight"] as const;
 
 export const routeStatus = pgTable("route_status", {
   route: text("route", { enum: ROUTES }).primaryKey(),
@@ -50,6 +51,13 @@ export const contactLink = pgTable("contact_link", {
   kind: text("kind", { enum: LINK_KINDS }).primaryKey(),
   value: text("value").notNull(),
   isVisible: boolean("is_visible").notNull().default(true),
+  updatedAt: updatedAt(),
+});
+
+/** Switches for the whole site. One without a row is on. */
+export const setting = pgTable("setting", {
+  name: text("name", { enum: SETTINGS }).primaryKey(),
+  isOn: boolean("is_on").notNull(),
   updatedAt: updatedAt(),
 });
 
@@ -135,6 +143,7 @@ export const verification = pgTable(
 
 export type Route = (typeof ROUTES)[number];
 export type LinkKind = (typeof LINK_KINDS)[number];
+export type Setting = (typeof SETTINGS)[number];
 export type RouteStatus = typeof routeStatus.$inferSelect;
 export type Milestone = typeof milestone.$inferSelect;
 export type Project = typeof project.$inferSelect;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LINK_KINDS, ROUTES, type LinkKind } from "@/db/schema";
+import { LINK_KINDS, ROUTES, SETTINGS, type LinkKind } from "@/db/schema";
 
 const text = (max: number) =>
   z.string().trim().min(1, "Required.").max(max, `Use ${max} characters or fewer.`);
@@ -17,6 +17,8 @@ export const routeInput = z.object({
   note: optional(z.string().trim().max(300, "Use 300 characters or fewer.")),
   expectedBack: optional(z.iso.date("Use a valid date.")),
 });
+
+export const settingInput = z.object({ name: z.enum(SETTINGS), isOn: checkbox });
 
 export const milestoneInput = z
   .object({

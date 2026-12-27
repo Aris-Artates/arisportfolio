@@ -1,7 +1,7 @@
 .who {
   display: grid;
   grid-template-rows: minmax(16rem, 1fr) auto;
-  min-height: calc(100svh - var(--header));
+  min-height: calc(var(--full) - var(--header));
 }
 
 .who > .things,
@@ -20,6 +20,8 @@
 }
 
 .text {
+  --mark: var(--green);
+  --on-mark: var(--ground);
   position: relative;
   padding: 1.5rem var(--gutter) 2.5rem;
   background: var(--grain) var(--ground);
@@ -59,6 +61,8 @@
 
 .text .next a:first-child,
 .more .next a {
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
   border-color: var(--ink);
   background: var(--ink);
   color: var(--ground);
@@ -77,6 +81,8 @@
 }
 
 .work {
+  --mark: var(--green);
+  --on-mark: var(--ground);
   padding-block: clamp(3.5rem, 8vw, 7rem);
   background: var(--grain) var(--ground);
 }
@@ -97,7 +103,10 @@
 
 .story,
 .keyboard {
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   background: var(--grain) var(--red);
   color: var(--ground);
 }
@@ -111,7 +120,7 @@
   padding: clamp(3rem, 7vw, 6rem) var(--gutter);
 }
 
-.story p,
+.story .next,
 .keyboard p {
   max-width: 36rem;
   margin-top: 1.1rem;
@@ -122,10 +131,32 @@
   min-height: 62vw;
 }
 
-/* Four coloured sheets of different widths, each with its object running off the edge */
+/* One phone screen. Its photos are in the story itself. */
+.story > div:first-child {
+  display: flex;
+  flex-direction: column;
+  min-height: min(var(--full), 60rem);
+  padding-block: 2rem;
+}
+
+.story h2 {
+  margin-bottom: 1.25rem;
+}
+
+.story > .picture {
+  display: none;
+}
+
+/* Four coloured sheets of different widths, each with its object running off the edge.
+   On a phone they fill one screen together. */
 
 .tools {
-  padding-top: clamp(3.5rem, 8vw, 7rem);
+  --mark: var(--green);
+  --on-mark: var(--ground);
+  display: flex;
+  flex-direction: column;
+  min-height: min(var(--full), 60rem);
+  padding-top: clamp(2.5rem, 8vw, 7rem);
   background: var(--grain) var(--ground);
 }
 
@@ -135,55 +166,72 @@
 
 .tools ul {
   display: grid;
-  margin-top: 2.5rem;
+  flex: 1;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  margin-top: 1.5rem;
 }
 
 .tools li {
+  --mark: var(--ink);
+  --on-mark: var(--yellow);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(6.5rem, 34vw, 10rem);
-  min-height: 15rem;
-  padding: 1.75rem var(--gutter);
+  grid-column: span 5;
+  grid-template-rows: auto minmax(6rem, 1fr);
+  padding: 1.25rem 0.75rem 0 var(--gutter);
   overflow: hidden;
   background: var(--grain) var(--yellow);
 }
 
-.tools li:nth-child(2) {
+.tools li:nth-child(3n + 1) {
+  grid-column: span 7;
+}
+
+.tools li:nth-child(even) {
+  padding-left: 1rem;
+}
+
+.tools li:nth-child(2),
+.tools li:nth-child(3) {
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
   background-color: var(--ink);
   color: var(--ground);
 }
 
 .tools li:nth-child(3) {
   background-color: var(--red);
-  color: var(--ground);
 }
 
 .tools li:nth-child(4) {
+  --mark: var(--green);
+  --on-mark: var(--ground);
   background-color: var(--strip);
 }
 
 .tools li > div:first-child {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
 }
 
 .tools h3 {
-  font-size: clamp(2.4rem, 5.5vw, 4.75rem);
+  font-size: clamp(1.6rem, 7.6vw, 3.5rem);
   white-space: nowrap;
 }
 
 .tools p {
   max-width: 17rem;
-  margin-top: 0.75rem;
-  font-size: 1.15rem;
-  line-height: 1.35;
-  text-wrap: balance;
+  margin-top: 0.5rem;
+  line-height: 1.3;
 }
 
 .tools .names {
-  margin-top: auto;
-  padding-top: 1.5rem;
+  max-width: none;
+  margin-top: 0.6rem;
   font-family: var(--font-slate);
-  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-size: clamp(1.2rem, 4.6vw, 2.1rem);
   font-stretch: 80%;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -193,9 +241,58 @@
 /* Square, so that it turns around its own middle */
 .object {
   align-self: end;
-  width: calc(100% + 2.5rem);
+  justify-self: end;
+  height: min(100% + 1rem, 13rem);
   aspect-ratio: 1;
-  margin-bottom: -3rem;
+  margin: 0 -2rem -2.25rem 0;
+}
+
+.tools li:nth-child(3n + 1) .object {
+  height: min(100% + 1rem, 17rem);
+}
+
+/* Without a mouse, scrolling moves the objects instead. */
+@supports (animation-timeline: view()) {
+  @media (hover: none) and (max-width: 59.99rem) {
+    :global(html[data-motion="on"]) .object {
+      animation: sweep linear both;
+      animation-timeline: view();
+    }
+
+    :global(html[data-motion="on"]) .tools li:nth-child(2) .object {
+      animation-name: roll;
+    }
+
+    :global(html[data-motion="on"]) .tools li:nth-child(3) .object {
+      animation-name: rise;
+    }
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translate(2rem, 1.5rem) rotate(18deg);
+  }
+
+  to {
+    transform: translate(-1.25rem, -0.5rem) rotate(-14deg);
+  }
+}
+
+@keyframes roll {
+  to {
+    transform: rotate(200deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(3rem);
+  }
+
+  to {
+    transform: translateY(-0.75rem);
+  }
 }
 
 @media (hover: hover) {
@@ -221,6 +318,8 @@
 }
 
 .more {
+  --mark: var(--ink);
+  --on-mark: var(--yellow);
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -258,28 +357,61 @@
     align-self: center;
   }
 
+  .story > div:first-child {
+    display: block;
+    min-height: 0;
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+
+  .story h2 {
+    margin-bottom: 0;
+  }
+
+  .story > .picture {
+    display: block;
+  }
+
   .picture {
     min-height: 38vw;
   }
 
+  .tools {
+    display: block;
+    min-height: 0;
+  }
+
   .tools ul {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    margin-top: 2.5rem;
   }
 
-  .tools li {
-    grid-column: span 5;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  .tools li:nth-child(n) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr);
     min-height: 25rem;
-    padding-block: 2.5rem;
+    padding: 2.5rem var(--gutter);
   }
 
-  .tools li:nth-child(3n + 1) {
-    grid-column: span 7;
+  .tools h3 {
+    font-size: clamp(2.4rem, 5.5vw, 4.75rem);
   }
 
-  .object {
-    justify-self: end;
+  .tools p {
+    margin-top: 0.75rem;
+    font-size: 1.15rem;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .tools .names {
+    max-width: 17rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    line-height: 1.05;
+  }
+
+  .tools li:nth-child(n) .object {
     width: min(27rem, 100% + 8rem);
+    height: auto;
     margin: -2rem -4rem -5.5rem 0;
   }
 }
@@ -304,6 +436,8 @@
     align-self: center;
     padding-right: 0;
     background: none;
+    --mark: var(--ink);
+    --on-mark: var(--yellow);
   }
 
   .text h1 {

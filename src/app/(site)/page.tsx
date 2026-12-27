@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Carousel } from "@/components/carousel";
 import { Maintenance } from "@/components/maintenance";
+import { Story } from "@/components/story";
 import { Things } from "@/components/things";
 import { getRouteStatus } from "@/content/queries";
 import { PHOTOS } from "@/images/photos";
@@ -94,23 +95,7 @@ export default async function WhoIsPage() {
       <section className={styles.story} aria-labelledby="start">
         <div>
           <h2 id="start">How did it start?</h2>
-          <p>
-            With data. A liking for analytical thinking led Aris Artates to a computer science
-            degree with a major in data analytics, and the early college years went into mastering
-            spreadsheets and the data inside them.
-          </p>
-          <p>
-            Those years also brought video editing. DaVinci Resolve became the tool of choice
-            because, like programming, it gives the most flexibility.
-          </p>
-          <p>
-            Next came quality assurance: checking everything from top to bottom and talking to
-            clients. One of them was in another region, and the trip there closed the deal.
-          </p>
-          <p>
-            In time the testing became repetitive, so Aris Artates changed direction. Since February
-            2026 the job has been programming.
-          </p>
+          <Story />
           <p className={styles.next}>
             <Link href="/timeline">See every date</Link>
           </p>
@@ -140,7 +125,7 @@ export default async function WhoIsPage() {
               <Print
                 src={object}
                 alt=""
-                sizes="(min-width: 60rem) 24rem, 11rem"
+                sizes="(min-width: 60rem) 24rem, 16rem"
                 paper={paper}
                 plate={plate}
                 fit="stand"

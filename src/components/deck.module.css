@@ -5,6 +5,8 @@
 /* Dates */
 
 .dates {
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
   position: sticky;
   top: 0;
   z-index: 4;
@@ -12,10 +14,21 @@
   color: var(--ground);
 }
 
+/* The dates share the width until they would be narrower than --least. Then the row scrolls,
+   showing --shown of them. The half date at the edge says that there are more. */
 .dates ol {
+  --least: 3.6rem;
+  --shown: 5.5;
+  --date: max(
+    100% / var(--count),
+    min(100% / var(--shown), (var(--least) * var(--count) - 100%) * 99)
+  );
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--count), var(--date));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
 /* The chosen date takes the colour of its screen, and the marker slides over to it. */
@@ -23,7 +36,7 @@
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
-  width: calc(100% / var(--count));
+  width: var(--date);
   background: var(--red);
   transform: translateX(calc(var(--current) * 100%));
 }
@@ -74,6 +87,8 @@
 }
 
 .dates [data-ink="yellow"] [aria-current] {
+  --mark: var(--ink);
+  --on-mark: var(--yellow);
   color: var(--ink);
 }
 
@@ -84,6 +99,8 @@
 }
 
 .screen {
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
   display: grid;
   background: var(--grain) var(--red);
   color: var(--ground);
@@ -94,6 +111,8 @@
 }
 
 .screen[data-ink="yellow"] {
+  --mark: var(--ink);
+  --on-mark: var(--yellow);
   background-color: var(--yellow);
   color: var(--ink);
 }
@@ -196,6 +215,11 @@
     order: 0;
   }
 
+  .dates ol {
+    --least: 8rem;
+    --shown: 7.5;
+  }
+
   .label {
     font-size: 1.1rem;
   }
@@ -208,7 +232,7 @@
 /* Locks onto each date when a whole one fits. Shorter screens get a plain list. */
 @media (min-height: 32rem) {
   .deck {
-    --screen: calc(100svh - var(--header) - var(--rail));
+    --screen: calc(var(--full) - var(--header) - var(--rail));
   }
 
   .dates {

@@ -3,7 +3,7 @@
   padding-top: 3rem;
 }
 
-/* Each frame sits on the inside of a cylinder. --at is the frame facing the visitor. */
+/* Each frame sits on the inside of a cylinder. The script sets --x, --z and --turn. */
 .strip {
   --width: clamp(15rem, 25vw, 34rem);
   --radius: calc(var(--width) * 1.08 / 0.3);
@@ -21,15 +21,12 @@
 }
 
 .frame {
-  --turn: calc(
-    (mod(var(--index) - var(--at, 0) + var(--count) / 2, var(--count)) - var(--count) / 2) * 0.3rad
-  );
   position: absolute;
   top: 0;
   left: calc(50% - var(--width) / 2);
   width: var(--width);
-  transform: translateX(calc(var(--radius) * sin(var(--turn))))
-    translateZ(calc(var(--radius) * (1 - cos(var(--turn))))) rotateY(calc(var(--turn) * -1));
+  transform: translateX(calc(var(--radius) * var(--x))) translateZ(calc(var(--radius) * var(--z)))
+    rotateY(var(--turn));
   backface-visibility: hidden;
 }
 

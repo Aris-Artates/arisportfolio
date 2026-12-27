@@ -24,6 +24,9 @@ export function AdminFrame({ title, children }: { title: string; children: React
               <Link href={adminPath("/links")}>Links</Link>
             </li>
             <li>
+              <Link href={adminPath("/settings")}>Settings</Link>
+            </li>
+            <li>
               <Link href="/">View site</Link>
             </li>
           </ul>

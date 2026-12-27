@@ -2,10 +2,11 @@ import Image from "next/image";
 import type { Project } from "@/db/schema";
 import { PROJECT_IMAGES } from "@/images/projects";
 import styles from "./projects.module.css";
+import { Slides } from "./slides";
 
 export function ProjectList({ projects }: { projects: Project[] }) {
   return (
-    <ul className={styles.list}>
+    <Slides count={projects.length} className={styles.list}>
       {projects.map((project, index) => {
         const picture = project.image ? PROJECT_IMAGES[project.image] : undefined;
         return (
@@ -15,7 +16,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
                 className={styles.picture}
                 src={picture.src}
                 alt={picture.alt}
-                sizes="(min-width: 60rem) 56vw, 100vw"
+                sizes="(min-width: 60rem) 56vw, 86vw"
                 loading={index === 0 ? "eager" : "lazy"}
               />
             )}
@@ -43,6 +44,6 @@ export function ProjectList({ projects }: { projects: Project[] }) {
           </li>
         );
       })}
-    </ul>
+    </Slides>
   );
 }

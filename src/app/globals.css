@@ -40,6 +40,10 @@
   --green: #1f5b3a;
   --yellow: #f2c230;
 
+  /* Highlight of selected text. Every coloured area sets its own pair, so that it stands out. */
+  --mark: var(--green);
+  --on-mark: var(--ground);
+
   --grain: url("/grain.png");
 
   --font-text: var(--font-archivo), "Archivo Text Fallback", sans-serif;
@@ -48,6 +52,15 @@
   --gutter: clamp(1.25rem, 4vw, 6rem);
   --header: 4rem;
   --rail: 5rem;
+
+  /* Height of the screen with the browser's bars showing */
+  --full: 100vh;
+}
+
+@supports (height: 100svh) {
+  :root {
+    --full: 100svh;
+  }
 }
 
 *,
@@ -68,7 +81,7 @@ body {
   margin: 0;
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  min-height: var(--full);
   background: var(--grain) var(--tone, var(--ground));
   color: var(--on-tone, var(--ink));
   font-family: var(--font-text);
@@ -82,16 +95,22 @@ main {
 /* A page picks its colour, and the header follows. Pages already visited stay in the document, hidden. */
 body:has([data-tone="yellow"]:not([style*="display: none"], [style*="display: none"] *)) {
   --tone: var(--yellow);
+  --mark: var(--ink);
+  --on-mark: var(--yellow);
 }
 
 body:has([data-tone="green"]:not([style*="display: none"], [style*="display: none"] *)) {
   --tone: var(--green);
   --on-tone: var(--ground);
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
 }
 
 body:has([data-tone="red"]:not([style*="display: none"], [style*="display: none"] *)) {
   --tone: var(--red);
   --on-tone: var(--ground);
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
 }
 
 h1,
@@ -150,6 +169,8 @@ textarea {
 }
 
 button {
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
   min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
   border: 2px solid var(--ink);
@@ -160,9 +181,12 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: var(--red);
-  border-color: var(--red);
+/* On a touch screen this would stay on after a tap. */
+@media (hover: hover) {
+  button:hover {
+    background: var(--red);
+    border-color: var(--red);
+  }
 }
 
 button:disabled {
@@ -196,6 +220,12 @@ input[type="radio"] {
 }
 
 ::selection {
+  background: var(--mark);
+  color: var(--on-mark);
+}
+
+/* Switched off in the admin panel: yellow everywhere */
+body:has(main[data-highlight="yellow"]) ::selection {
   background: var(--yellow);
   color: var(--ink);
 }

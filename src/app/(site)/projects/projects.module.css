@@ -25,7 +25,7 @@
 .empty {
   display: grid;
   grid-template-rows: auto minmax(16rem, 1fr);
-  min-height: calc(100svh - var(--header));
+  min-height: calc(var(--full) - var(--header));
 }
 
 .text {
