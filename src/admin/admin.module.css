@@ -1,0 +1,160 @@
+body:has(.main) {
+  --grain: none;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 2rem;
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 0.5rem var(--gutter);
+}
+
+.header ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+}
+
+.header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.header form {
+  margin-left: auto;
+}
+
+.header button {
+  background: none;
+  color: var(--ink);
+}
+
+.header button:hover {
+  color: var(--red);
+}
+
+.main {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 1rem var(--gutter) 5rem;
+}
+
+.main h1 {
+  margin-bottom: 1.5rem;
+  font-size: 3.5rem;
+}
+
+.main h2 {
+  margin: 3rem 0 1rem;
+  font-size: 2.25rem;
+}
+
+.main h3 {
+  font-size: 1.75rem;
+}
+
+.block {
+  padding-block: 1.25rem;
+  border-top: 2px solid var(--ink);
+}
+
+.form {
+  display: grid;
+  gap: 1rem 1.5rem;
+  margin-top: 1rem;
+}
+
+.form label:not(.check) {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 650;
+}
+
+.form textarea {
+  display: block;
+  resize: vertical;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.hint,
+.empty {
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 0.9375rem;
+}
+
+.submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.submit p {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.submit p[data-ok="true"] {
+  color: var(--green);
+}
+
+.fold {
+  border-top: 2px solid var(--ink);
+}
+
+.fold > summary {
+  padding-block: 0.75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.fold[open] {
+  padding-bottom: 1.5rem;
+}
+
+.fold .fold {
+  margin-top: 1.5rem;
+  border-top: 2px solid var(--strip);
+}
+
+.fold[data-danger="true"] > summary,
+.off {
+  color: var(--red);
+}
+
+.message p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.loading {
+  min-height: 60vh;
+  color: var(--muted);
+}
+
+@media (min-width: 45rem) {
+  .form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wide,
+  .submit,
+  .check {
+    grid-column: 1 / -1;
+  }
+}

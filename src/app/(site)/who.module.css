@@ -1,0 +1,317 @@
+.who {
+  display: grid;
+  grid-template-rows: minmax(16rem, 1fr) auto;
+  min-height: calc(100svh - var(--header));
+}
+
+.who > .things,
+.portrait {
+  grid-area: 1 / 1;
+}
+
+.things {
+  --thing: #cf9d17;
+}
+
+/* Reaches up behind the header, which has the same colour. */
+.who > .things {
+  z-index: -1;
+  margin-top: calc(-1 * var(--header));
+}
+
+.text {
+  position: relative;
+  padding: 1.5rem var(--gutter) 2.5rem;
+  background: var(--grain) var(--ground);
+}
+
+.text h1 {
+  font-size: clamp(3rem, 14.5vw, 5rem);
+}
+
+.text p {
+  max-width: 34rem;
+  margin-top: 1rem;
+}
+
+.text .answer {
+  font-size: 1.3rem;
+  font-weight: 560;
+  line-height: 1.35;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.next a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding-inline: 1.25rem;
+  border: 2px solid currentColor;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.text .next a:first-child,
+.more .next a {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.next.next a:hover {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--ground);
+}
+
+.story .next a:hover {
+  border-color: var(--ground);
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.work {
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+  background: var(--grain) var(--ground);
+}
+
+.work h2 {
+  padding-inline: var(--gutter);
+}
+
+.work h2,
+.story h2,
+.tools h2,
+.keyboard h2,
+.more h2 {
+  font-size: clamp(2.25rem, 6vw, 5rem);
+}
+
+/* A photo on one side and an answer on the other, edge to edge */
+
+.story,
+.keyboard {
+  display: grid;
+  background: var(--grain) var(--red);
+  color: var(--ground);
+}
+
+.keyboard {
+  background-color: var(--green);
+}
+
+.story > div:first-child,
+.keyboard > div:last-child {
+  padding: clamp(3rem, 7vw, 6rem) var(--gutter);
+}
+
+.story p,
+.keyboard p {
+  max-width: 36rem;
+  margin-top: 1.1rem;
+  font-size: 1.15rem;
+}
+
+.picture {
+  min-height: 62vw;
+}
+
+/* Four coloured sheets of different widths, each with its object running off the edge */
+
+.tools {
+  padding-top: clamp(3.5rem, 8vw, 7rem);
+  background: var(--grain) var(--ground);
+}
+
+.tools h2 {
+  padding-inline: var(--gutter);
+}
+
+.tools ul {
+  display: grid;
+  margin-top: 2.5rem;
+}
+
+.tools li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(6.5rem, 34vw, 10rem);
+  min-height: 15rem;
+  padding: 1.75rem var(--gutter);
+  overflow: hidden;
+  background: var(--grain) var(--yellow);
+}
+
+.tools li:nth-child(2) {
+  background-color: var(--ink);
+  color: var(--ground);
+}
+
+.tools li:nth-child(3) {
+  background-color: var(--red);
+  color: var(--ground);
+}
+
+.tools li:nth-child(4) {
+  background-color: var(--strip);
+}
+
+.tools li > div:first-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.tools h3 {
+  font-size: clamp(2.4rem, 5.5vw, 4.75rem);
+  white-space: nowrap;
+}
+
+.tools p {
+  max-width: 17rem;
+  margin-top: 0.75rem;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.tools .names {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  font-family: var(--font-slate);
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-stretch: 80%;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+/* Square, so that it turns around its own middle */
+.object {
+  align-self: end;
+  width: calc(100% + 2.5rem);
+  aspect-ratio: 1;
+  margin-bottom: -3rem;
+}
+
+@media (hover: hover) {
+  :global(html[data-motion="on"]) .object {
+    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  :global(html[data-motion="on"]) .tools li:hover .object {
+    transform: translate(-2.5rem, -1.5rem) rotate(-8deg);
+  }
+
+  :global(html[data-motion="on"]) .tools li:nth-child(2):hover .object {
+    transform: rotate(90deg);
+  }
+
+  :global(html[data-motion="on"]) .tools li:nth-child(3):hover .object {
+    transform: translateY(-2rem);
+  }
+
+  :global(html[data-motion="on"]) .tools li:nth-child(4):hover .object {
+    transform: translate(-5rem, -0.5rem) rotate(-16deg);
+  }
+}
+
+.more {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding: clamp(3.5rem, 8vw, 7rem) var(--gutter);
+  background: var(--grain) var(--yellow);
+}
+
+.more .next {
+  margin-top: 0;
+}
+
+.more > .things {
+  position: absolute;
+  inset: 0;
+}
+
+.more > :not(.things) {
+  position: relative;
+}
+
+@media (min-width: 60rem) {
+  .story {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  }
+
+  .keyboard {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  }
+
+  .story > div:first-child,
+  .keyboard > div:last-child {
+    align-self: center;
+  }
+
+  .picture {
+    min-height: 38vw;
+  }
+
+  .tools ul {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .tools li {
+    grid-column: span 5;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    min-height: 25rem;
+    padding-block: 2.5rem;
+  }
+
+  .tools li:nth-child(3n + 1) {
+    grid-column: span 7;
+  }
+
+  .object {
+    justify-self: end;
+    width: min(27rem, 100% + 8rem);
+    margin: -2rem -4rem -5.5rem 0;
+  }
+}
+
+/* Wide screens, and phones on their side */
+@media (min-width: 60rem), (min-width: 40rem) and (max-height: 32rem) {
+  .who {
+    grid-template: minmax(0, 1fr) / minmax(0, 1.05fr) minmax(0, 1fr);
+    max-height: 75vw;
+  }
+
+  .who > .things {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+
+  .portrait {
+    grid-area: 1 / 2;
+  }
+
+  .text {
+    grid-area: 1 / 1;
+    align-self: center;
+    padding-right: 0;
+    background: none;
+  }
+
+  .text h1 {
+    font-size: clamp(3rem, min(9.6vw, 17vh), 13rem);
+  }
+
+  .text .answer {
+    margin-top: 1.75rem;
+    font-size: 1.6rem;
+  }
+}

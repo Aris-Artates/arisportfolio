@@ -1,0 +1,233 @@
+/* Fallbacks sized to match Archivo, so nothing moves when it loads. */
+@font-face {
+  font-family: "Archivo Text Fallback";
+  src: local("Arial"), local("Roboto"), local("Liberation Sans");
+  font-weight: 100 499;
+  size-adjust: 99%;
+  ascent-override: 88.7%;
+  descent-override: 21.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Text Fallback";
+  src: local("Arial Bold"), local("Roboto Bold"), local("Liberation Sans Bold");
+  font-weight: 500 900;
+  size-adjust: 95%;
+  ascent-override: 92.4%;
+  descent-override: 22.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Slate Fallback";
+  src: local("Arial Bold"), local("Roboto Bold"), local("Liberation Sans Bold");
+  font-weight: 100 900;
+  size-adjust: 85.5%;
+  ascent-override: 102.7%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light;
+
+  --ground: #dde0da;
+  --strip: #cbd0c8;
+  --ink: #161a17;
+  --muted: #4a524c;
+  --red: #a8261a;
+  --green: #1f5b3a;
+  --yellow: #f2c230;
+
+  --grain: url("/grain.png");
+
+  --font-text: var(--font-archivo), "Archivo Text Fallback", sans-serif;
+  --font-slate: var(--font-archivo), "Archivo Slate Fallback", sans-serif;
+
+  --gutter: clamp(1.25rem, 4vw, 6rem);
+  --header: 4rem;
+  --rail: 5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Everything is sized in rem, so the whole layout grows with the screen, in whole pixels. */
+html {
+  font-size: clamp(1rem, 0.72rem + 0.45vw, 2rem);
+  font-size: round(clamp(1rem, 0.72rem + 0.45vw, 2rem), 1px);
+  scroll-padding-top: var(--header);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--grain) var(--tone, var(--ground));
+  color: var(--on-tone, var(--ink));
+  font-family: var(--font-text);
+  line-height: 1.5;
+}
+
+main {
+  flex: 1;
+}
+
+/* A page picks its colour, and the header follows. Pages already visited stay in the document, hidden. */
+body:has([data-tone="yellow"]:not([style*="display: none"], [style*="display: none"] *)) {
+  --tone: var(--yellow);
+}
+
+body:has([data-tone="green"]:not([style*="display: none"], [style*="display: none"] *)) {
+  --tone: var(--green);
+  --on-tone: var(--ground);
+}
+
+body:has([data-tone="red"]:not([style*="display: none"], [style*="display: none"] *)) {
+  --tone: var(--red);
+  --on-tone: var(--ground);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-slate);
+  font-stretch: 80%;
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.18em;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+button:disabled {
+  background: var(--muted);
+  border-color: var(--muted);
+  cursor: progress;
+}
+
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: #f3f4f1;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+/* Without scripts nothing moves, so there is nothing to pause. */
+@media (scripting: none) {
+  [data-motion-toggle] {
+    display: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The timeline stops at each date, below a header and dates that stay put. */
+@media (min-height: 32rem) {
+  html:has([data-deck]:not([style*="display: none"], [style*="display: none"] *)) {
+    scroll-padding-top: calc(var(--header) + var(--rail));
+    scroll-snap-type: y mandatory;
+  }
+
+  body:has([data-deck]:not([style*="display: none"], [style*="display: none"] *)) > header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--grain) var(--ground);
+  }
+}

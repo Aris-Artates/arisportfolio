@@ -1,0 +1,120 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: var(--header);
+  padding-inline: var(--gutter);
+}
+
+.name {
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header nav {
+  margin-left: auto;
+}
+
+/* As wide as its longer label, so the links stay put when it changes. */
+.motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 9.4rem;
+  padding: 0.3rem 0.9rem;
+  border-color: currentColor;
+  background: none;
+  color: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.motion:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.links {
+  display: flex;
+  gap: clamp(0.9rem, 3.5vw, 2.5rem);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  white-space: nowrap;
+  text-decoration-color: transparent;
+}
+
+.links a:hover {
+  text-decoration-color: currentColor;
+}
+
+.links [aria-current] {
+  font-weight: 700;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 0.2em;
+}
+
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: var(--gutter);
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--ground);
+  transform: translateY(-250%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* Only the pause or play sign fits beside the links. */
+@media (max-width: 48rem) {
+  .motion {
+    justify-content: center;
+    min-width: 0;
+    width: 2.25rem;
+    padding: 0;
+    border-color: transparent;
+  }
+
+  .motion span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The first link already leads to the page about the name. */
+@media (max-width: 34rem) {
+  .header {
+    gap: 0.25rem;
+  }
+
+  .motion {
+    width: 1.9rem;
+    margin-right: -0.5rem;
+  }
+
+  .name {
+    display: none;
+  }
+
+  .header nav {
+    flex: 1;
+  }
+
+  .links {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+}

@@ -1,0 +1,38 @@
+.print {
+  position: relative;
+  overflow: hidden;
+  background: var(--grain) var(--ground);
+}
+
+.print[data-paper="yellow"] {
+  background-color: var(--yellow);
+}
+
+.print[data-fit="stand"] {
+  background: none;
+}
+
+.print img,
+.print canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.print img {
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+.print[data-fit="stand"] img {
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+
+/* The bare photo only shows if it can't be printed. */
+@media (scripting: enabled) {
+  .print:not([data-plain]) img {
+    opacity: 0;
+  }
+}

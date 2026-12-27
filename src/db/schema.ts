@@ -1,0 +1,142 @@
+import { boolean, date, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+
+export const ROUTES = ["/", "/timeline", "/projects", "/contact"] as const;
+export const LINK_KINDS = ["email", "github", "linkedin", "facebook"] as const;
+
+export const routeStatus = pgTable("route_status", {
+  route: text("route", { enum: ROUTES }).primaryKey(),
+  state: text("state", { enum: ["live", "maintenance"] })
+    .notNull()
+    .default("live"),
+  note: text("note"),
+  expectedBack: date("expected_back", { mode: "string" }),
+  updatedAt: updatedAt(),
+});
+
+export const milestone = pgTable("milestone", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  summary: text("summary").notNull(),
+  // Month precision, "2025-09". No end means still going.
+  startedOn: text("started_on").notNull(),
+  endedOn: text("ended_on"),
+  photo: text("photo"),
+  isPublished: boolean("is_published").notNull().default(true),
+  updatedAt: updatedAt(),
+});
+
+export const project = pgTable("project", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  summary: text("summary").notNull(),
+  stage: text("stage").notNull(),
+  stack: text("stack").notNull(),
+  repoUrl: text("repo_url"),
+  demoUrl: text("demo_url"),
+  image: text("image"),
+  isActive: boolean("is_active").notNull().default(true),
+  position: integer("position").notNull().default(0),
+  updatedAt: updatedAt(),
+});
+
+export const contactLink = pgTable("contact_link", {
+  kind: text("kind", { enum: LINK_KINDS }).primaryKey(),
+  value: text("value").notNull(),
+  isVisible: boolean("is_visible").notNull().default(true),
+  updatedAt: updatedAt(),
+});
+
+export const message = pgTable(
+  "message",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    body: text("body").notNull(),
+    senderHash: text("sender_hash").notNull(),
+    delivery: text("delivery", { enum: ["pending", "sent", "failed", "off"] })
+      .notNull()
+      .default("pending"),
+    createdAt: createdAt(),
+  },
+  (table) => [index("message_created_at_idx").on(table.createdAt)],
+);
+
+// Column names below are set by Better Auth.
+
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const session = pgTable(
+  "session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    token: text("token").notNull().unique(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index("session_user_id_idx").on(table.userId)],
+);
+
+export const account = pgTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index("account_user_id_idx").on(table.userId)],
+);
+
+export const verification = pgTable(
+  "verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
+
+export type Route = (typeof ROUTES)[number];
+export type LinkKind = (typeof LINK_KINDS)[number];
+export type RouteStatus = typeof routeStatus.$inferSelect;
+export type Milestone = typeof milestone.$inferSelect;
+export type Project = typeof project.$inferSelect;
+export type ContactLink = typeof contactLink.$inferSelect;
+export type Message = typeof message.$inferSelect;

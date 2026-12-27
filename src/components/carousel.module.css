@@ -1,0 +1,76 @@
+.carousel {
+  overflow: hidden;
+  padding-top: 3rem;
+}
+
+/* Each frame sits on the inside of a cylinder. --at is the frame facing the visitor. */
+.strip {
+  --width: clamp(15rem, 25vw, 34rem);
+  --radius: calc(var(--width) * 1.08 / 0.3);
+  position: relative;
+  height: calc(var(--width) * 1.12 + 9.5rem);
+  perspective: calc(var(--radius) * 1.5);
+  perspective-origin: 50% 35%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.strip:active {
+  cursor: grabbing;
+}
+
+.frame {
+  --turn: calc(
+    (mod(var(--index) - var(--at, 0) + var(--count) / 2, var(--count)) - var(--count) / 2) * 0.3rad
+  );
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--width) / 2);
+  width: var(--width);
+  transform: translateX(calc(var(--radius) * sin(var(--turn))))
+    translateZ(calc(var(--radius) * (1 - cos(var(--turn))))) rotateY(calc(var(--turn) * -1));
+  backface-visibility: hidden;
+}
+
+.photo {
+  aspect-ratio: 1 / 1.12;
+  pointer-events: none;
+}
+
+.frame h3 {
+  margin-top: 1rem;
+  font-size: 1.6rem;
+}
+
+.frame p {
+  margin-top: 0.4rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 1.5rem var(--gutter) 0;
+}
+
+@media (scripting: none) {
+  .strip {
+    display: flex;
+    gap: 1.25rem;
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    perspective: none;
+  }
+
+  .frame {
+    position: static;
+    flex: none;
+    transform: none;
+  }
+
+  .frame[aria-hidden],
+  .controls {
+    display: none;
+  }
+}

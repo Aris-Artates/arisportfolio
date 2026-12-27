@@ -1,0 +1,54 @@
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 2.5rem var(--gutter);
+  background: var(--grain) var(--ink);
+  color: var(--ground);
+  scroll-snap-align: end;
+}
+
+.contact {
+  font-style: normal;
+}
+
+.email {
+  display: inline-block;
+  padding-block: 0.4rem;
+  font-family: var(--font-slate);
+  font-size: clamp(1.6rem, 5vw, 3rem);
+  font-stretch: 80%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-decoration-thickness: 0.07em;
+}
+
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2rem;
+}
+
+.social a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-color: currentColor;
+  background: none;
+  font-weight: 500;
+}
+
+.motion:hover {
+  border-color: var(--ground);
+  background: var(--ground);
+  color: var(--ink);
+}
