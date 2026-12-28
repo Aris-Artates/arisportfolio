@@ -1,5 +1,6 @@
 /* On a phone each project is a slide, and the edge of the next one shows. */
 .list {
+  --space: clamp(3rem, 7vw, 6rem);
   position: relative;
   display: grid;
   grid-auto-columns: calc(100% - 1.5 * var(--gutter));
@@ -40,6 +41,39 @@
   box-shadow: 0.6rem 0.6rem 0 var(--yellow);
 }
 
+.picture[data-tall] {
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
+/* A project with a colour of its own. Paper is the page itself. */
+.project:not([data-colour="paper"]) {
+  --mark: var(--yellow);
+  --on-mark: var(--ink);
+  padding: 1.25rem;
+  background: var(--grain) var(--ink);
+  color: var(--ground);
+}
+
+.project[data-colour="red"] {
+  background-color: var(--red);
+}
+
+.project[data-colour="green"] {
+  background-color: var(--green);
+}
+
+.project[data-colour="yellow"] {
+  --mark: var(--ink);
+  --on-mark: var(--yellow);
+  background-color: var(--yellow);
+  color: var(--ink);
+}
+
+.project:not([data-colour="paper"]) .picture {
+  box-shadow: 0.6rem 0.6rem 0 var(--mark);
+}
+
 .text h2 {
   font-size: clamp(2.25rem, 9vw, 4.5rem);
 }
@@ -49,7 +83,7 @@
   margin-top: 0.9rem;
 }
 
-.text .facts {
+.project[data-colour="paper"] .facts {
   color: var(--muted);
 }
 
@@ -85,7 +119,7 @@
     grid-auto-columns: auto;
     grid-auto-flow: row;
     grid-template: none / minmax(0, 1fr);
-    gap: clamp(3rem, 7vw, 6rem);
+    gap: var(--space);
     padding-block: 0;
     overflow: visible;
   }
@@ -100,5 +134,15 @@
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: end;
     gap: 3.5rem;
+  }
+
+  /* From one edge of the screen to the other, and touching the next one that has a colour. */
+  .project:not([data-colour="paper"]) {
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--space) var(--gutter);
+  }
+
+  .project:not([data-colour="paper"]) + .project:not([data-colour="paper"]) {
+    margin-top: calc(-1 * var(--space));
   }
 }

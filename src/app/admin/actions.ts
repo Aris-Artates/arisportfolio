@@ -16,6 +16,7 @@ import {
 } from "@/admin/validation";
 import { requireAdmin } from "@/auth/admin";
 import { getAuth } from "@/auth/auth";
+import { storeProject } from "@/content/projects";
 import { getDb } from "@/db/client";
 import { contactLink, message, milestone, project, routeStatus, setting } from "@/db/schema";
 import { env } from "@/env/server";
@@ -28,9 +29,11 @@ const FIELD_NAMES: Record<string, string> = {
   repoUrl: "Source link",
   demoUrl: "Demo link",
   expectedBack: "Expected back",
+  photoAlt: "Photo description",
   value: "Address",
 };
 
+/** Checks permission and input, then writes. A text returned by `write` is a problem to show. */
 async function save<T extends z.ZodType>(
   schema: T,
   form: FormData,
@@ -39,7 +42,7 @@ async function save<T extends z.ZodType>(
 ): Promise<SaveResult> {
   await requireAdmin();
 
-  const parsed = schema.safeParse(Object.fromEntries(form));
+  const parsed = await schema.safeParseAsync(Object.fromEntries(form));
   if (!parsed.success) {
     const problems = parsed.error.issues.map(({ path, message: reason }) => {
       const key = String(path[0]);
@@ -49,7 +52,8 @@ async function save<T extends z.ZodType>(
   }
 
   try {
-    await write(parsed.data);
+    const problem = await write(parsed.data);
+    if (typeof problem === "string") return { ok: false, message: `Not saved. ${problem}` };
   } catch (error) {
     console.error("Admin save failed", error instanceof Error ? error.name : error);
     return { ok: false, message: "Not saved. The database did not respond. Try again." };
@@ -96,17 +100,7 @@ export async function deleteMilestone(_: SaveResult, form: FormData) {
 }
 
 export async function saveProject(_: SaveResult, form: FormData) {
-  return save(
-    projectInput,
-    form,
-    async ({ id, ...values }) => {
-      const db = await getDb();
-      return id
-        ? db.update(project).set(values).where(eq(project.id, id))
-        : db.insert(project).values(values);
-    },
-    "projects",
-  );
+  return save(projectInput, form, async (input) => storeProject(await getDb(), input), "projects");
 }
 
 export async function deleteProject(_: SaveResult, form: FormData) {

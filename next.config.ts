@@ -23,7 +23,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // Room for a photo and the rest of its form.
+    serverActions: { bodySizeLimit: "1.5mb" },
+  },
   serverExternalPackages: ["@electric-sql/pglite"],
   // The local database is never opened on a deployed server.
   outputFileTracingExcludes: { "*": ["node_modules/@electric-sql/**"] },

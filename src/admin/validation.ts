@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { LINK_KINDS, ROUTES, SETTINGS, type LinkKind } from "@/db/schema";
+import { LINK_KINDS, PROJECT_COLOURS, ROUTES, SETTINGS, type LinkKind } from "@/db/schema";
+import { MAX_SIDE, MAX_STORED_BYTES, readPhotoFacts } from "@/images/photo";
 
 const text = (max: number) =>
   z.string().trim().min(1, "Required.").max(max, `Use ${max} characters or fewer.`);
@@ -8,6 +9,28 @@ const optional = <T extends z.ZodType>(schema: T) =>
 const checkbox = z.preprocess((value) => value === "on", z.boolean());
 const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use year and month, like 2025-09.");
 const httpsUrl = z.url({ protocol: /^https$/, error: "Use a full https:// address." }).max(300);
+
+/** Picture choice that means the added photo, and not one that comes with the site. */
+export const OWN_PHOTO = "own";
+
+// The browser shrinks a photo before sending it. A request may not come from that form, so check again.
+const photo = z.preprocess(
+  (value) => (value instanceof File && value.size > 0 ? value : null),
+  z
+    .file()
+    .max(MAX_STORED_BYTES, "Too large to store.")
+    .transform(async (file, ctx) => {
+      const data = new Uint8Array(await file.arrayBuffer());
+      const facts = readPhotoFacts(data);
+      if (!facts) ctx.addIssue("Use a JPEG, PNG or WebP photo.");
+      else if (Math.min(facts.width, facts.height) < 1) ctx.addIssue("The photo is empty.");
+      else if (Math.max(facts.width, facts.height) > MAX_SIDE) {
+        ctx.addIssue(`Use ${MAX_SIDE} pixels or fewer on each side.`);
+      } else return { ...facts, data };
+      return z.NEVER;
+    })
+    .nullable(),
+);
 
 export const idInput = z.object({ id: z.uuid() });
 
@@ -35,18 +58,26 @@ export const milestoneInput = z
     message: "The end can't be before the start.",
   });
 
-export const projectInput = z.object({
-  id: optional(z.uuid()),
-  name: text(60),
-  summary: text(400),
-  stage: text(40),
-  stack: text(120),
-  repoUrl: optional(httpsUrl),
-  demoUrl: optional(httpsUrl),
-  image: optional(z.string().max(60)),
-  position: z.coerce.number().int().min(0).max(999),
-  isActive: checkbox,
-});
+export const projectInput = z
+  .object({
+    id: optional(z.uuid()),
+    name: text(60),
+    summary: text(400),
+    stage: text(40),
+    stack: text(120),
+    repoUrl: optional(httpsUrl),
+    demoUrl: optional(httpsUrl),
+    image: optional(z.string().max(60)),
+    photo,
+    photoAlt: z.string().trim().max(200, "Use 200 characters or fewer.").default(""),
+    colour: z.enum(PROJECT_COLOURS),
+    position: z.coerce.number().int().min(0).max(999),
+    isActive: checkbox,
+  })
+  .refine(({ image, photoAlt }) => image !== OWN_PHOTO || photoAlt, {
+    path: ["photoAlt"],
+    message: "Required.",
+  });
 
 const LINK_HOSTS: Record<Exclude<LinkKind, "email">, string> = {
   github: "github.com",

@@ -33,7 +33,7 @@ The local database resets on restart. Set `DATABASE_URL=pglite:.local/db` to kee
 - `src/app/(site)`: public pages
 - `src/app/admin`, `src/admin`: admin panel
 - `src/auth`: sign-in and permission checks
-- `src/content`: cached reads for the public pages
+- `src/content`: cached reads for the public pages, and storage of projects with their photos
 - `src/contact`: message checks, storage and email
 - `src/db`: schema, connection and starting content
 - `src/print`: draws photos as two-ink prints, at the size they are shown

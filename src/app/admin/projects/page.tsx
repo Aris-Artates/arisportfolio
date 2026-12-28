@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { asc } from "drizzle-orm";
 import { CheckField, Fold, SelectField, TextField } from "@/admin/fields";
 import { AdminFrame } from "@/admin/page-frame";
+import { PictureField } from "@/admin/picture-field";
 import { SaveForm } from "@/admin/save-form";
 import styles from "@/admin/admin.module.css";
 import { requireAdmin } from "@/auth/admin";
+import { OWN_PHOTO } from "@/admin/validation";
+import { listProjects, type ListedProject } from "@/content/projects";
 import { getDb } from "@/db/client";
-import { project, type Project } from "@/db/schema";
+import type { ProjectColour } from "@/db/schema";
 import { PROJECT_IMAGES } from "@/images/projects";
 import { deleteProject, saveProject } from "../actions";
 
@@ -14,7 +16,16 @@ export const metadata: Metadata = { title: "Projects" };
 
 const IMAGE_OPTIONS = {
   "": "None",
+  [OWN_PHOTO]: "Your own photo",
   ...Object.fromEntries(Object.keys(PROJECT_IMAGES).map((key) => [key, key])),
+};
+
+const COLOUR_OPTIONS: Record<ProjectColour, string> = {
+  paper: "Paper, like the page",
+  yellow: "Yellow",
+  red: "Red",
+  green: "Green",
+  black: "Black",
 };
 
 export default function ProjectsAdminPage() {
@@ -27,12 +38,7 @@ export default function ProjectsAdminPage() {
 
 async function Projects() {
   await requireAdmin();
-  const projects = await (
-    await getDb()
-  )
-    .select()
-    .from(project)
-    .orderBy(asc(project.position), asc(project.name));
+  const projects = await listProjects(await getDb());
 
   return (
     <>
@@ -59,12 +65,13 @@ async function Projects() {
         </Fold>
       ))}
       <h2>Add a project</h2>
-      <ProjectForm />
+      <ProjectForm total={projects.length} />
     </>
   );
 }
 
-function ProjectForm({ project: each }: { project?: Project }) {
+function ProjectForm({ project: each, total }: { project?: ListedProject; total?: number }) {
+  const picture = each?.pictureId ? OWN_PHOTO : (each?.image ?? "");
   return (
     <SaveForm action={saveProject} submit={each ? "Save" : "Add project"} clearOnSave={!each}>
       <input type="hidden" name="id" value={each?.id ?? ""} />
@@ -102,10 +109,18 @@ function ProjectForm({ project: each }: { project?: Project }) {
         defaultValue={each?.repoUrl ?? ""}
       />
       <SelectField
-        label="Picture"
-        name="image"
-        defaultValue={each?.image ?? ""}
+        label="Background colour"
+        name="colour"
+        defaultValue={each?.colour ?? "paper"}
+        options={COLOUR_OPTIONS}
+      />
+      {/* A saved photo or a new project starts this field again, so nothing is sent twice. */}
+      <PictureField
+        key={each?.pictureId ?? each?.image ?? total}
         options={IMAGE_OPTIONS}
+        own={OWN_PHOTO}
+        choice={picture}
+        saved={each?.picture ?? null}
       />
       <TextField
         label="Summary"

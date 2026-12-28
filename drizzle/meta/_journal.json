@@ -15,6 +15,13 @@
       "when": 1798381377134,
       "tag": "0001_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798390805791,
+      "tag": "0002_project_photos",
+      "breakpoints": true
     }
   ]
 }

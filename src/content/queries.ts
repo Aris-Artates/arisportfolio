@@ -1,16 +1,16 @@
 import "server-only";
-import { asc, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db/client";
 import {
   contactLink,
   milestone,
-  project,
   routeStatus,
   setting,
   type Route,
   type Setting,
 } from "@/db/schema";
+import { listProjects } from "./projects";
 
 // Cached until an admin save clears the tag.
 
@@ -41,11 +41,7 @@ export async function getActiveProjects() {
   "use cache";
   cacheTag("projects");
   cacheLife("max");
-  return (await getDb())
-    .select()
-    .from(project)
-    .where(eq(project.isActive, true))
-    .orderBy(asc(project.position), asc(project.name));
+  return listProjects(await getDb(), { activeOnly: true });
 }
 
 export async function getContactLinks() {

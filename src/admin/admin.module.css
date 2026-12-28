@@ -81,6 +81,23 @@ body:has(.main) {
   resize: vertical;
 }
 
+.photo {
+  display: grid;
+  gap: 1rem 1.5rem;
+}
+
+.photo img {
+  width: 100%;
+  max-height: 16rem;
+  object-fit: contain;
+  object-position: left;
+}
+
+.note {
+  color: var(--red);
+  font-weight: 600;
+}
+
 .check {
   display: inline-flex;
   align-items: center;
@@ -154,7 +171,13 @@ body:has(.main) {
 
   .wide,
   .submit,
-  .check {
+  .check,
+  .photo,
+  .photo img {
     grid-column: 1 / -1;
+  }
+
+  .photo {
+    grid-template-columns: subgrid;
   }
 }

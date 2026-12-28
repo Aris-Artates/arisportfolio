@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { purgeOldMessages } from "@/contact/submit";
+import { purgeUnusedPhotos } from "@/content/projects";
 import { getDb } from "@/db/client";
 import { env } from "@/env/server";
 
@@ -13,5 +14,9 @@ export async function GET(request: Request) {
   if (!env.CRON_SECRET || !matches(given, `Bearer ${env.CRON_SECRET}`)) {
     return new Response("Unauthorized", { status: 401 });
   }
-  return Response.json({ removed: await purgeOldMessages(await getDb()) });
+  const db = await getDb();
+  return Response.json({
+    messages: await purgeOldMessages(db),
+    photos: await purgeUnusedPhotos(db),
+  });
 }
